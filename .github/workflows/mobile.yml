@@ -140,14 +140,8 @@ jobs:
           cp src-tauri/target/aarch64-apple-ios/release/libnodeshift_lib.a src-tauri/gen/apple/Externals/arm64/release/libapp.a
           cp src-tauri/target/aarch64-apple-ios/release/libnodeshift_lib.a src-tauri/gen/apple/Externals/arm64/release/libnodeshift_lib.a
 
-          # Bypass Tauri's xcode-script phase since Rust staticlib is already built
-          python3 -c '
-          import pathlib, re
-          p = pathlib.Path("'"$PROJ"'/project.pbxproj")
-          s = p.read_text()
-          s = re.sub(r"npm run -- tauri ios xcode-script[^\"]*", "echo Rust prebuilt", s)
-          p.write_text(s)
-          '
+          # Make Xcode's "Build Rust Code" script phase a clean no-op without editing project.pbxproj
+          node -e 'const fs=require("fs"),p=JSON.parse(fs.readFileSync("package.json","utf8"));p.scripts.tauri="true";fs.writeFileSync("package.json",JSON.stringify(p,null,2))'
 
           xcodebuild \
             -project "$PROJ" \
