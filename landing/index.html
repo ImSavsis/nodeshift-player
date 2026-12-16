@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
+<title>nodeshift.pw — музыкальный плеер для Windows</title>
+<meta name="description" content="Музыкальный плеер для Windows: поиск сразу по нескольким сервисам, полные треки, тексты, статус в Discord. Supported by nodeshift.space.">
+<link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+<link rel="stylesheet" href="./style.css?v=4">
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="/"><img src="./assets/mark.svg" width="24" height="24" alt="">nodeshift.pw <small>supported by nodeshift.space</small></a>
+  <nav class="nav-r"><a href="#features">Возможности</a><a href="#about">О проекте</a><a href="#faq">FAQ</a><a href="https://discord.gg/gjF3aw2fZF" rel="noopener noreferrer">Discord</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <div>
+    <h1>Вся твоя музыка в одном плеере</h1>
+    <p class="lead">Слушай свои треки, собирай плейлисты и читай тексты в такт музыке. Ищи сразу в нескольких каталогах или выбери одну площадку.</p>
+    <div class="cta">
+      <a class="btn main" href="https://dl.nodeshift.pw/nodeshift.pw-Setup.exe?v=0.3.4">Скачать для Windows</a>
+      <a class="btn" href="https://dl.nodeshift.pw/nodeshift.pw.exe?v=0.3.4">Portable</a>
+      <a class="btn" href="https://discord.gg/gjF3aw2fZF" rel="noopener noreferrer">Discord</a>
+    </div>
+    <p class="note">Windows 10 и 11. Бесплатно, без рекламы.</p>
+  </div>
+  <div class="win">
+    <div class="win-bar">nodeshift.pw</div>
+    <pre class="art" id="art" aria-hidden="true"></pre>
+    <div class="win-foot"><span>Слушает nodeshift.pw</span><span>полная версия</span></div>
+  </div>
+</div>
+
+<section id="features">
+  <h2>Что умеет</h2>
+  <div class="cards">
+    <div class="card"><h3>Поиск по нескольким сервисам</h3><p>В настройках выбери одну площадку или все источники. Значок рядом с треком показывает, где он найден.</p></div>
+    <div class="card"><h3>Тексты по строкам</h3><p>Подтягиваются сами или читаются из .lrc рядом с файлом и из тегов.</p></div>
+    <div class="card"><h3>Статус в Discord</h3><p>«Слушает nodeshift.pw», название трека, секунда и ссылка на сайт.</p></div>
+    <div class="card"><h3>Свои файлы</h3><p>FLAC, MP3, OGG, WAV, M4A. Обложки и анимированные обложки из файлов рядом.</p></div>
+    <div class="card"><h3>Эквалайзер и оверлей</h3><p>Пять полос с пресетами, мини-плеер поверх игр, виджет для OBS, трей.</p></div>
+    <div class="card"><h3>Профиль и @ник</h3><p>Любой свободный @username. Медиатека синхронизируется между устройствами.</p></div>
+  </div>
+  <p class="src">В плеере доступны поиск по файлам, NodeShift, Deezer, Яндекс Музыке, Apple Music, YouTube, YouTube Music, Internet Archive и Wikimedia Commons. Поиск Spotify, SoundCloud, VK Музыки и Bandcamp также можно открыть на сайтах сервисов.</p>
+</section>
+
+<section id="about">
+  <h2>О проекте</h2>
+  <div class="cols">
+    <div>
+      <p>nodeshift.pw делает команда nodeshift.space. Вход в аккаунт идёт через единый SSO или через Discord. Обновления плеер ставит сам: Настройки → Общее → Обновления.</p>
+      <p>Плеер не хранит музыку. Он находит её в сторонних и открытых сервисах, права на записи остаются у правообладателей.</p>
+    </div>
+    <div class="rows">
+      <a href="https://nodeshift.space" rel="noopener noreferrer"><span>nodeshift.space</span><small>главный сайт</small></a>
+      <a href="https://sso.nodeshift.space" rel="noopener noreferrer"><span>sso.nodeshift.space</span><small>аккаунт</small></a>
+      <a href="https://discord.gg/gjF3aw2fZF" rel="noopener noreferrer"><span>discord.gg/gjF3aw2fZF</span><small>поддержка</small></a>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>Вопросы</h2>
+  <details open><summary>Установщик или Portable?</summary><p>Установщик делает ярлык и удаляется через Windows. Portable просто запускается.</p></details>
+  <details><summary>Где слушать треки целиком?</summary><p>Плеер воспроизводит локальные файлы и доступные полные записи открытых каталогов. Для Deezer он проверяет совпадение с твоей медиатекой. Если копии нет, откроется страница трека в Deezer. Доступ к музыке зависит от площадки и твоей подписки.</p></details>
+  <details><summary>Как обновляется?</summary><p>При запуске плеер сверяет версию с <code>dl.nodeshift.pw/latest.json</code>. Если есть новая, предложит обновиться.</p></details>
+  <details><summary>Что с безопасностью?</summary><p>Плеер загружает обновления с dl.nodeshift.pw по HTTPS. Сайт без сторонних скриптов и с запретом встраивания.</p></details>
+</section>
+</main>
+
+<footer><div class="wrap foot">
+  <span>nodeshift.pw · supported by <a href="https://nodeshift.space" rel="noopener noreferrer">nodeshift.space</a></span>
+  <nav><a href="https://dl.nodeshift.pw/nodeshift.pw-Setup.exe?v=0.3.4">Установщик</a><a href="https://dl.nodeshift.pw/nodeshift.pw.exe?v=0.3.4">Portable</a><a href="https://discord.gg/gjF3aw2fZF" rel="noopener noreferrer">Discord</a></nav>
+</div></footer>
+<script src="./app.js?v=4"></script>
+</body>
+</html>

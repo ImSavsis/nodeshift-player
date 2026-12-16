@@ -1,0 +1,7 @@
+{
+  "identifier": "main",
+  "webviews": ["main", "overlay"],
+  "permissions": [
+    "core:default"
+  ]
+}

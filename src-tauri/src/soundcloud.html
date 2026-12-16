@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="referrer" content="origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline' https://w.soundcloud.com/player/api.js; frame-src https://w.soundcloud.com; style-src 'unsafe-inline'; base-uri 'none'"
+  />
+  <title>SoundCloud · nodeshift.pw</title>
+  <style>
+    body {
+      display: grid;
+      place-items: center;
+      margin: 0;
+      background: #090909;
+      color: #eee;
+      font: 14px system-ui;
+      height: 100vh;
+    }
+    iframe {
+      width: 100%;
+      height: min(100%, 420px);
+      border: 0;
+    }
+  </style>
+  <iframe
+    title="SoundCloud"
+    allow="autoplay; encrypted-media"
+    referrerpolicy="origin"
+  ></iframe>
+  <script src="https://w.soundcloud.com/player/api.js"></script>
+  <script>
+    const link = new URL(decodeURIComponent(location.hash.slice(1)));
+    if (link.origin !== "https://soundcloud.com") throw Error("Invalid track");
+    const frame = document.querySelector("iframe");
+    frame.src =
+      "https://w.soundcloud.com/player/?" +
+      new URLSearchParams({
+        url: link.href,
+        auto_play: "false",
+        visual: "true",
+        show_comments: "false",
+        show_reposts: "false",
+        show_related: "false",
+      });
+    const widget = SC.Widget(frame);
+    const events = SC.Widget.Events;
+    const state = {
+      status: "loading",
+      duration: 0,
+      position: 0,
+      playing: false,
+    };
+    let requested = false;
+    function metadata() {
+      widget.getDuration((ms) => {
+        if (ms > 0) state.duration = ms / 1000;
+      });
+      widget.getCurrentSound((sound) => {
+        if (!sound) return;
+        state.title = sound.title;
+        state.artist = sound.user?.username;
+        state.art = sound.artwork_url;
+        if (sound.policy === "SNIP" || sound.policy === "BLOCK") {
+          state.status = "unavailable";
+          widget.pause();
+        }
+      });
+    }
+    widget.bind(events.READY, () => {
+      state.status = "ready";
+      metadata();
+    });
+    widget.bind(events.ERROR, () => {
+      state.status = "unavailable";
+      state.playing = false;
+    });
+    widget.bind(events.PLAY, () => {
+      metadata();
+      if (state.status === "unavailable") return widget.pause();
+      state.playing = true;
+      state.status = "active";
+    });
+    widget.bind(events.PAUSE, () => (state.playing = false));
+    widget.bind(events.PLAY_PROGRESS, (e) => {
+      state.position = e.currentPosition / 1000;
+    });
+    widget.bind(events.SEEK, (e) => {
+      state.position = e.currentPosition / 1000;
+    });
+    widget.bind(events.FINISH, () => {
+      state.status = "ended";
+      state.playing = false;
+    });
+    window.musicControl = (command, value) => {
+      if (state.status === "loading" || state.status === "unavailable")
+        return state;
+      if (command === "start" && !requested) {
+        requested = true;
+        widget.setVolume(value * 100);
+        widget.play();
+      }
+      if (command === "poll" && state.playing)
+        widget.getPosition((ms) => (state.position = ms / 1000));
+      if (command === "pause") widget.pause();
+      if (command === "play") widget.play();
+      if (command === "seek") widget.seekTo(value * 1000);
+      if (command === "volume") widget.setVolume(value * 100);
+      return state;
+    };
+  </script>
+</html>

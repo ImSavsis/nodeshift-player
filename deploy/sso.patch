@@ -1,0 +1,42 @@
+--- a/routers/auth.py
++++ b/routers/auth.py
+@@ -616,1 +616,5 @@
+-            target = _attach_sso_token(target, user)
++            music_name = None
++            if _music_destination(target):
++                from models import MusicProfile
++                music_name = await db.scalar(select(MusicProfile.username).where(MusicProfile.user_id == user.id))
++            target = _attach_sso_token(target, user, music_name)
+@@ -784,2 +788,7 @@
+ 
++def _music_destination(target: str) -> bool:
++    import re
++    return bool(re.fullmatch(r"https://oauth[.]nodeshift[.]pw/music/sso/callback[?]state=[a-f0-9]{48}", target))
++
++
+-def _attach_sso_token(target: str, user: User) -> str:
++def _attach_sso_token(target: str, user: User, music_name=None) -> str:
+@@ -790,2 +799,12 @@
+     parsed = urlparse(target)
++    if _music_destination(target):
++        from jose import jwt
++        from pathlib import Path
++        token = jwt.encode({
++            "iss": "sso.nodeshift.space", "aud": "oauth.nodeshift.pw",
++            "state": dict(parse_qsl(parsed.query))["state"], "type": "sso",
++            "preferred_username": music_name,
++            "exp": int(time.time()) + 60, "sub": str(user.id),
++        }, Path("/etc/nodeshift-pw/sso.key").read_text(), algorithm="RS256")
++        return target + "&sso_token=" + token
+     avatar = getattr(user, "tg_avatar_url", None) or getattr(user, "google_avatar_url", None)
+@@ -829,2 +848,4 @@
+     parsed = urlparse(target)
++    if _music_destination(target):
++        return target
+     if parsed.hostname not in _ALLOWED_HOSTS:
+--- a/frontend/assets/js/redirect-pick.js
++++ b/frontend/assets/js/redirect-pick.js
+@@ -56,2 +56,3 @@
+       ];
++      if (h === 'oauth.nodeshift.pw' && x.pathname === '/music/sso/callback' && /^[?]state=[a-f0-9]{48}$/.test(x.search) && !x.hash) return x.href;
+       var ok = allowedHosts.includes(h) || Object.values(RF_HOSTS).includes(h);

@@ -1,0 +1,13 @@
+{
+  "identifier": "desktop",
+  "platforms": ["linux", "macOS", "windows"],
+  "webviews": ["main", "overlay"],
+  "permissions": [
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-hide",
+    "autostart:default"
+  ]
+}

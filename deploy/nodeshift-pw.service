@@ -1,0 +1,23 @@
+[Unit]
+Description=NodeShift PW music API
+After=network-online.target
+[Service]
+User=nodeshift-pw
+Group=nodeshift-pw
+WorkingDirectory=/opt/nodeshift-pw
+Environment=NODESHIFT_DATA=/var/lib/nodeshift-pw
+Environment=NODESHIFT_CATALOG=/var/lib/nodeshift-pw/catalog
+Environment=NODESHIFT_PUBLIC=1
+Environment=SSO_PUBLIC_KEY=/etc/nodeshift-pw/sso.pub
+EnvironmentFile=-/etc/nodeshift-pw/oauth.env
+ExecStart=/opt/nodeshift-pw/nodeshift-api
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nodeshift-pw
+Restart=on-failure
+MemoryMax=600M
+UMask=0077
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "nodeshift.pw",
+  "version": "0.3.4",
+  "identifier": "pw.nodeshift.music",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "nodeshift.pw",
+        "decorations": false,
+        "width": 1440,
+        "height": 890,
+        "minWidth": 800,
+        "minHeight": 570,
+        "center": true,
+        "backgroundColor": "#060606",
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* https:; font-src 'self' data:; img-src 'self' http://127.0.0.1:* blob: data: https:; media-src 'self' http://127.0.0.1:* blob: https:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-src https://w.soundcloud.com https://open.spotify.com https://music.yandex.ru https://www.youtube-nocookie.com https://embed.music.apple.com; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}
