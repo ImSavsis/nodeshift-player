@@ -23,15 +23,19 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK & Build Tools
+      - name: Setup Android SDK & NDK (preinstalled on ubuntu-latest)
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> $GITHUB_ENV
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> $GITHUB_ENV
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> $GITHUB_ENV
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          NDK_DIR=$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$NDK_DIR" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
+            NDK_DIR="$SDK/ndk/27.2.12479018"
+          fi
+          echo "Using NDK: $NDK_DIR"
+          echo "NDK_HOME=$NDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> $GITHUB_ENV
 
       - name: Setup Rust (Android aarch64)
         uses: dtolnay/rust-toolchain@stable
@@ -69,8 +73,9 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass nodeshift123 -keypass nodeshift123 \
             -dname "CN=nodeshift.pw, OU=Player, O=NodeShift, L=Net, ST=Net, C=RU"
-          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -v 4 "$UNSIGNED" nodeshift-aligned.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -f -v 4 "$UNSIGNED" nodeshift-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
             --ks nodeshift-release.keystore \
             --ks-pass pass:nodeshift123 \
             --key-pass pass:nodeshift123 \
