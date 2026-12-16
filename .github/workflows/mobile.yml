@@ -131,6 +131,24 @@ jobs:
           PROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" | head -n 1)
           SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{flag=1;next}/^$/{flag=0}flag' | grep -i ios | head -n 1 | xargs)
           echo "Project: $PROJ | Scheme: $SCHEME"
+
+          # Build Rust staticlib directly for iOS arm64 (bundles dist/ via tauri::generate_context!)
+          cargo build --manifest-path src-tauri/Cargo.toml --release --target aarch64-apple-ios --lib
+
+          # Place staticlib where Tauri's generated Xcode project expects it
+          mkdir -p src-tauri/gen/apple/Externals/arm64/release
+          cp src-tauri/target/aarch64-apple-ios/release/libnodeshift_lib.a src-tauri/gen/apple/Externals/arm64/release/libapp.a
+          cp src-tauri/target/aarch64-apple-ios/release/libnodeshift_lib.a src-tauri/gen/apple/Externals/arm64/release/libnodeshift_lib.a
+
+          # Bypass Tauri's xcode-script phase since Rust staticlib is already built
+          python3 -c '
+          import pathlib, re
+          p = pathlib.Path("'"$PROJ"'/project.pbxproj")
+          s = p.read_text()
+          s = re.sub(r"npm run -- tauri ios xcode-script[^\"]*", "echo Rust prebuilt", s)
+          p.write_text(s)
+          '
+
           xcodebuild \
             -project "$PROJ" \
             -scheme "$SCHEME" \
